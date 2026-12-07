@@ -796,6 +796,52 @@ heatSlider.addEventListener('change', async () => {
   }
 });
 
+// ─── Bredere berøringsområde for varme-slideren ──────────────────────────────
+// Hele .heat-track-feltet (ikke bare den lille knappen) tar imot trykk og dra: nivået
+// regnes ut fra fingerens posisjon langs slideren (loddrett på iPad, vannrett på mobil).
+// Selve <input type="range"> har pointer-events:none i CSS, så den ikke slåss med dette.
+// Som før sendes 'input' (bare visuelt) mens man drar, og 'change' (PUT til ovnene)
+// først når fingeren slippes - og bare hvis nivået faktisk ble endret (Adax tåler bare
+// én skriving per 30 sekunder).
+(function initHeatTrackTouch() {
+  const track = document.querySelector('.heat-track');
+  if (!track) return;
+  const THUMB_R = 18; // halv knappestørrelse (36 px)
+  let dragging = false, startLevel = null;
+
+  function levelAt(ev) {
+    const r = heatSlider.getBoundingClientRect();
+    const min = Number(heatSlider.min) || 1, max = Number(heatSlider.max) || 5;
+    const vertical = r.height > r.width;
+    const len = (vertical ? r.height : r.width) - 2 * THUMB_R;
+    const pos = vertical ? (r.bottom - THUMB_R - ev.clientY) : (ev.clientX - r.left - THUMB_R);
+    const f = Math.min(1, Math.max(0, pos / len));
+    return Math.round(min + f * (max - min));
+  }
+  function apply(level) {
+    if (String(level) === heatSlider.value) return;
+    heatSlider.value = level;
+    heatSlider.dispatchEvent(new Event('input'));
+  }
+  track.addEventListener('pointerdown', (ev) => {
+    dragging = true;
+    startLevel = heatSlider.value;
+    try { track.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    apply(levelAt(ev));
+    ev.preventDefault();
+  });
+  track.addEventListener('pointermove', (ev) => {
+    if (dragging) apply(levelAt(ev));
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (heatSlider.value !== startLevel) heatSlider.dispatchEvent(new Event('change'));
+  };
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+})();
+
 function initHeating() {
   heatRefreshLevel();
   heatRefreshTimerBadge();

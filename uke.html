@@ -75,7 +75,7 @@
        midt i hele kolonnen med tomrom rundt. Resten av kolonnen går til romlisten. */
     /* touch-action:none: et trykk eller dra som bommer på knappen, skal ikke rulle/dra hele
        siden opp og ned på iPad. */
-    .heat-track{flex:0 0 140px;height:140px;display:flex;align-items:center;justify-content:center;width:100%;touch-action:none}
+    .heat-track{flex:0 0 140px;height:140px;display:flex;align-items:center;justify-content:center;width:100%;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
     /* NB: "writing-mode: vertical-lr" for å lage en vertikal range-input er IKKE
        pålitelig på tvers av Safari/iPadOS (slideren kan kollapse til kun en sirkel/
        prikk der). Bruker i stedet den velprøvde transform:rotate(-90deg)-metoden,
@@ -85,6 +85,7 @@
       -webkit-appearance:none;appearance:none;
       width:128px;height:48px;margin:0;background:transparent;
       transform:rotate(-90deg);cursor:pointer;flex-shrink:0;touch-action:none;
+      pointer-events:none; /* trykk håndteres av hele .heat-track i uke.js (bredere område) */
     }
     #heat-slider::-webkit-slider-runnable-track{
       height:8px;border-radius:999px;
