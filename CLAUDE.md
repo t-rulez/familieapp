@@ -91,6 +91,9 @@ Mest aktive del av appen. Viktige mekanismer:
   - Den vertikale slideren **må** bruke `transform: rotate(-90deg)`, med eksplisitt bredde før
     rotasjonen som matcher containerens faste høyde. `writing-mode: vertical-lr` ser riktig ut i
     Chromium, men kollapset til en sirkel på ekte iPad.
+  - **Berøring på iPad:** knappen er 36 px og slideren 128×48 px (berøringsflate). `.heat-track` og
+    slideren har `touch-action:none`, og `html,body` har `overflow:hidden` på iPad/PC, så et trykk
+    som bommer på knappen ikke drar hele siden opp og ned (eierens ønske 07.12.2026).
   - Adax tåler bare én skriving per 30 sekunder. Derfor sendes `PUT` bare på sliderens `change`
     (når den slippes), aldri på `input` (mens den dras). Statusteksten sier «Sendt», ikke
     «Ferdig», fordi Adax kan bruke 1–10 minutter på å faktisk endre seg.
